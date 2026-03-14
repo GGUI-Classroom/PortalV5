@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/portal.css" />
+</head>
+<body>
+<% if (user) { %>
+<!-- Global Socket.io presence + notification tracker (runs on every page) -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  (function() {
+    const _globalSocket = io({ autoConnect: true });
+
+    // Keep presence alive on every page — just connecting registers the user as online
+    // The server handles the rest via the connection/disconnect events
+
+    // Notification badge: works on any page that has the sidebar badge element
+    <% if (user.role === 'employee') { %>
+    let _notifCount = 0;
+    _globalSocket.on('notification:new', function(notif) {
+      if (notif.username === '<%= user.username %>') {
+        _notifCount++;
+        var badge = document.getElementById('sidebarNotifBadge');
+        if (badge) { badge.textContent = _notifCount; badge.style.display = 'inline-flex'; }
+      }
+    });
+    <% } %>
+
+    // Expose globally so chat/voice pages can reuse instead of creating a second connection
+    window._portalSocket = _globalSocket;
+  })();
+</script>
+<% } %>
